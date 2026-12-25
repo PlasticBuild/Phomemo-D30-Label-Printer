@@ -2,7 +2,7 @@
 
 A small Android app for the **Phomemo D30**. Open it, type a label, and print over Bluetooth. The editor works offline and remembers the printer and formatting. No accounts, ads, or subscriptions.
 
-**[Download Label.apk](https://github.com/PlasticBuild/Label/releases/latest/download/Label.apk)** · [Release notes](https://github.com/PlasticBuild/Label/releases) · [Report a problem](https://github.com/PlasticBuild/Label/issues)
+**[Download Label.apk](https://github.com/PlasticBuild/Phomemo-D30-Label-Printer/releases/latest/download/Label.apk)** · [Release notes](https://github.com/PlasticBuild/Phomemo-D30-Label-Printer/releases) · [Report a problem](https://github.com/PlasticBuild/Phomemo-D30-Label-Printer/issues)
 
 Android 12 or later · Independent project · Hardware testing in progress
 

@@ -571,7 +571,7 @@ public class Label extends Activity {
                 .setMessage(
                     "203 dpi  ·  v0.3.0\n\n"
                         + "Designs and Bluetooth printing stay local. Update checks contact GitHub"
-                        + " for PlasticBuild/Label. Dictation uses your phone’s speech service.\n\n"
+                        + " for PlasticBuild/Phomemo-D30-Label-Printer. Dictation uses your phone’s speech service.\n\n"
                         + "Codes use ZXing © ZXing authors, Apache 2.0.")
                 .setPositiveButton("OK", null)
                 .show();

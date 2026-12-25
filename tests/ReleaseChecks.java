@@ -13,7 +13,7 @@ public class ReleaseChecks {
             .put("size", 300000)
             .put(
                 "browser_download_url",
-                "https://github.com/PlasticBuild/Label/releases/download/"
+                "https://github.com/PlasticBuild/Phomemo-D30-Label-Printer/releases/download/"
                     + version
                     + "/Label.apk");
     return new JSONObject()

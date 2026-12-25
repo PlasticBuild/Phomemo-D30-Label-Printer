@@ -11,7 +11,7 @@ import org.json.JSONObject;
 
 /** Only stable, public GitHub releases. Neither credentials nor app data are sent. */
 final class UpdateRelease {
-  private static final String REPO = "PlasticBuild/Label";
+  private static final String REPO = "PlasticBuild/Phomemo-D30-Label-Printer";
   private static final String ENDPOINT =
       "https://api.github.com/repos/" + REPO + "/releases/latest";
   private static final String ASSET = "Label.apk";
