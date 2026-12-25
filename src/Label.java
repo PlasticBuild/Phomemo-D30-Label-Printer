@@ -267,7 +267,10 @@ public class Label extends Activity {
     imports = new Imports(this, this::insertText, this::setPicture, this::setFont);
     imported = Imports.savedFont(this);
     int mode = prefs.getInt("theme", 0);
-    dark = mode == 1 || (mode == 0 && (getResources().getConfiguration().uiMode & 48) == 32);
+    dark =
+        mode == 3
+            || mode == 1
+            || (mode == 0 && (getResources().getConfiguration().uiMode & 48) == 32);
     setTheme(
         dark
             ? android.R.style.Theme_Material_NoActionBar
@@ -279,6 +282,23 @@ public class Label extends Activity {
     muted = dark ? 0xffa7bcb7 : 0xff526b65;
     accent = dark ? 0xff67e0bd : 0xff006854;
     tint = dark ? 0xff193f36 : 0xffd2f2e7;
+    if (mode == 3) {
+      bg = surface = Color.BLACK;
+      tile = 0xff161616;
+      ink = Color.WHITE;
+      muted = 0xffbbbbbb;
+    }
+    if (prefs.contains("accent") || mode == 3) {
+      accent = readable(prefs.getInt("accent", accent));
+      if (mode != 3) {
+        bg = mix(dark ? 0xff111111 : 0xfffafafa, accent, .04f);
+        surface = dark ? mix(0xff1a1a1a, accent, .035f) : Color.WHITE;
+        tile = mix(dark ? 0xff282828 : 0xfff5f5f5, accent, .05f);
+        ink = dark ? 0xfffafafa : 0xff202020;
+        muted = dark ? 0xffbbbbbb : 0xff595959;
+      }
+      tint = mix(surface, accent, dark ? .14f : .10f);
+    }
     getWindow().setStatusBarColor(bg);
     getWindow().setNavigationBarColor(surface);
     getWindow()
@@ -426,16 +446,104 @@ public class Label extends Activity {
           .show();
   }
 
+  int mix(int a, int b, float t) {
+    return Color.rgb(
+        Math.round(Color.red(a) * (1 - t) + Color.red(b) * t),
+        Math.round(Color.green(a) * (1 - t) + Color.green(b) * t),
+        Math.round(Color.blue(a) * (1 - t) + Color.blue(b) * t));
+  }
+
+  int readable(int c) {
+    for (int i = 0; i < 24 && (dark ? Color.luminance(c) < .41 : Color.luminance(c) > .135); i++)
+      c = mix(c, dark ? Color.WHITE : Color.BLACK, .08f);
+    return c;
+  }
+
+  void palette() {
+    LinearLayout pane = column();
+    pane.setPadding(dp(20), 0, dp(20), 0);
+    EditText custom = new EditText(this);
+    custom.setSingleLine(true);
+    custom.setHint("#RRGGBB");
+    TextView sample = caption(pane, "Accent preview");
+    sample.setGravity(Gravity.CENTER);
+    sample.setTextColor(bg);
+    String[] names = {"Green", "Orange", "Blue", "Red", "Purple", "Pink", "Gold", "Teal", "Indigo"};
+    String[] colors = {
+      "18C598", "FF831A", "398BFF", "F43840", "AC59EF", "F84B9A", "F9C322", "00B7CA", "6871FF"
+    };
+    LinearLayout r = null;
+    for (int i = 0; i < names.length; i++) {
+      if (i % 3 == 0) r = row(pane);
+      String hex = "#" + colors[i];
+      Button b = button(r, names[i], 1, () -> custom.setText(hex));
+      color(b, readable(Color.parseColor(hex)), bg);
+    }
+    caption(pane, "Custom hex color · brightness adjusts for contrast");
+    pane.addView(custom);
+    custom.addTextChangedListener(
+        new TextWatcher() {
+          public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+
+          public void onTextChanged(CharSequence s, int a, int b, int c) {}
+
+          public void afterTextChanged(Editable s) {
+            String hex = s.toString().trim();
+            if (hex.matches("#?[a-fA-F0-9]{6}"))
+              sample.setBackground(box(readable(Color.parseColor("#" + hex.replace("#", "")))));
+          }
+        });
+    custom.setText(
+        String.format(Locale.ROOT, "#%06X", prefs.getInt("accent", 0xff18c598) & 0xffffff));
+    ScrollView scroll = new ScrollView(this);
+    scroll.addView(pane);
+    AlertDialog dialog =
+        new AlertDialog.Builder(this)
+            .setTitle("Accent color")
+            .setView(scroll)
+            .setNegativeButton("Cancel", null)
+            .setNeutralButton(
+                "Default",
+                (d, i) -> {
+                  if (printer.job == null) {
+                    prefs.edit().remove("accent").apply();
+                    recreate();
+                  } else toast("Finish printing first");
+                })
+            .setPositiveButton("Apply", null)
+            .show();
+    dialog
+        .getButton(-1)
+        .setOnClickListener(
+            v -> {
+              String hex = custom.getText().toString().trim();
+              if (!hex.matches("#?[a-fA-F0-9]{6}")) {
+                custom.setError("Enter six hex digits");
+                return;
+              }
+              if (printer.job != null) {
+                toast("Finish printing first");
+                return;
+              }
+              prefs.edit().putInt("accent", Color.parseColor("#" + hex.replace("#", ""))).apply();
+              dialog.dismiss();
+              recreate();
+            });
+  }
+
+  float trayPosition;
+
   void settings() {
-    String[] names = {"System", "Dark", "Light"};
+    String[] names = {"System", "Dark", "Light", "AMOLED black"};
     select(
-        "Label 0.2.0",
+        "Label 0.3.0",
         new String[] {
           "Appearance   ·   " + names[prefs.getInt("theme", 0)],
           "Paper and copies",
           "Check for updates",
           "Daily GitHub checks   ·   " + (updates.automatic() ? "On" : "Off"),
-          "About and privacy"
+          "About and privacy",
+          "Accent color"
         },
         i -> {
           if (i == 0)
@@ -456,11 +564,12 @@ public class Label extends Activity {
             updates.setAutomatic(!updates.automatic());
             toast("Daily checks " + (updates.automatic() ? "on" : "off"));
           }
+          if (i == 5) palette();
           if (i == 4)
             new AlertDialog.Builder(this)
                 .setTitle("Label for D30")
                 .setMessage(
-                    "203 dpi  ·  v0.2.0\n\n"
+                    "203 dpi  ·  v0.3.0\n\n"
                         + "Designs and Bluetooth printing stay local. Update checks contact GitHub"
                         + " for PlasticBuild/Label. Dictation uses your phone’s speech service.\n\n"
                         + "Codes use ZXing © ZXing authors, Apache 2.0.")
@@ -486,11 +595,44 @@ public class Label extends Activity {
     preview.invalidate();
     LinearLayout r = row();
     if (index == 0) {
+      tools.removeAllViews();
+      LinearLayout strip = column();
+      HorizontalScrollView tray =
+          new HorizontalScrollView(this) {
+            protected void onMeasure(int width, int height) {
+              int available = MeasureSpec.getSize(width);
+              strip.getLayoutParams().width = Math.max(dp(624), available * 2);
+              super.onMeasure(width, height);
+            }
+
+            protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+              super.onSizeChanged(w, h, oldW, oldH);
+              post(() -> scrollTo(Math.round(trayPosition * (strip.getWidth() - getWidth())), 0));
+            }
+          };
+      tray.addView(strip, new FrameLayout.LayoutParams(dp(624), -2));
+      tray.setHorizontalScrollBarEnabled(false);
+      tools.addView(tray, -1, -2);
+      ProgressBar track = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+      track.setMax(100);
+      track.setProgressTintList(android.content.res.ColorStateList.valueOf(accent));
+      track.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(tile));
+      track.setProgress(50);
+      tools.addView(track, -1, dp(6));
+      tray.setOnScrollChangeListener(
+          (v, x, y, ox, oy) -> {
+            trayPosition =
+                Math.min(
+                    1f, Math.max(0f, x / (float) Math.max(1, strip.getWidth() - v.getWidth())));
+            track.setProgress(50 + Math.round(50 * trayPosition));
+          });
+      r = row(strip);
       tool(r, "Aa", "Text", () -> panel(1));
       tool(r, "☆", "Icon", this::icons);
       tool(r, "▢", "Border", () -> panel(5));
       tool(r, "▧", "Picture", () -> panel(6));
-      r = row();
+      LinearLayout first = r;
+      r = row(strip);
       tool(r, "◷", "Time", this::time);
       tool(r, "▥", "Barcode", () -> panel(4));
       tool(
@@ -501,7 +643,25 @@ public class Label extends Activity {
             set(MODE, QR);
             panel(4);
           });
-      tool(r, "•••", "More", () -> panel(8));
+      tool(r, "▤", "Sheet", imports::sheet);
+      LinearLayout lower = r;
+      r = first;
+      tool(r, "╱", "Line", () -> select("Line", lines, i -> set(LINE, i)));
+      tool(r, "◇", "Shape", () -> select("Shape", shapes, i -> set(SHAPE, i)));
+      tool(
+          r,
+          "⊞",
+          "Table",
+          () -> {
+            set(MODE, TABLE);
+            panel(4);
+          });
+      tool(r, "Ab", "Font", () -> panel(2));
+      r = lower;
+      tool(r, "⌗", "Scan", imports::scan);
+      tool(r, "◉", "Dictate", imports::voice);
+      tool(r, "↔", "Paper", () -> panel(7));
+      tool(r, "↗", "Export", this::share);
     } else {
       if (index <= 4) {
         String[] tabs = {"Style", "Font", "Align", "Data"};
@@ -512,9 +672,7 @@ public class Label extends Activity {
         }
       } else {
         TextView t = new TextView(this);
-        t.setText(
-            new String[] {"Border and shapes", "Picture", "Paper and copies", "More tools"}
-                [index - 5]);
+        t.setText(new String[] {"Border and shapes", "Picture", "Paper and copies"}[index - 5]);
         t.setGravity(Gravity.CENTER_VERTICAL);
         t.setTextSize(17);
         t.setTextColor(ink);
@@ -651,25 +809,6 @@ public class Label extends Activity {
                       panel(7);
                     }));
         caption(tools, "Use 40 × 12 mm for 1.57 × 0.47 inch labels.");
-      }
-      if (index == 8) {
-        r = row();
-        tool(r, "╱", "Line", () -> select("Line", lines, i -> set(LINE, i)));
-        tool(r, "◇", "Shape", () -> select("Shape", shapes, i -> set(SHAPE, i)));
-        tool(
-            r,
-            "⊞",
-            "Table",
-            () -> {
-              set(MODE, TABLE);
-              panel(4);
-            });
-        tool(r, "▤", "Sheet", imports::sheet);
-        r = row();
-        tool(r, "⌗", "Scan", imports::scan);
-        tool(r, "◉", "Dictate", imports::voice);
-        tool(r, "↔", "Paper", () -> panel(7));
-        tool(r, "↗", "Export", this::share);
       }
     }
     if (index != 0) {

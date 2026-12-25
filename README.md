@@ -7,7 +7,7 @@ A small Android app for the **Phomemo D30**. Open it, type a label, and print ov
 Android 12 or later · Independent project · Hardware testing in progress
 
 <p>
-  <img src="docs/editor.png" width="30%" alt="Dark editor with a two-line label for socket screws">
+  <img src="docs/editor.png" width="30%" alt="AMOLED black editor with orange accents">
   <img src="docs/style.png" width="30%" alt="Text style panel in the light theme">
   <img src="docs/align.png" width="30%" alt="Dark alignment panel with movement and word wrapping">
 </p>
@@ -28,9 +28,9 @@ If the printer changes, tap the connection status and choose **Forget D30**. A s
 - **Border** adds a frame, line or shape. **Icon** inserts a symbol and **Time** inserts a date or time.
 - **Picture** converts a selected image to black and white. Adjust the threshold and scale, or add a caption.
 - **Data** supports QR, Code 128, EAN-13 and QR with a caption. For the last option enter the code on the first line and the caption below it.
-- **More** includes simple tables, CSV/XLSX cell insertion, barcode scanning from a picture, dictation and PNG export. Separate table cells with a vertical bar and rows with a newline.
+- Swipe the tools left to find simple tables, CSV/XLSX cell insertion, barcode scanning from a picture, dictation and PNG export. Separate table cells with a vertical bar and rows with a newline.
 - **Save** and **Open** manage local designs, including formatting and pictures. Export a PNG to keep a print-sized copy outside the app. Removing the app deletes private designs.
-- **Settings → Appearance** follows the system by default. Choose Dark or Light for a fixed theme. The paper preview always shows the actual print colors.
+- **Settings → Appearance** follows the system by default. Choose Dark, Light or AMOLED black. Settings → Accent color offers nine presets and custom hex colors. The paper preview always shows the actual print colors.
 
 The editor uses one layout per label. There are no cloud design services, OCR or arbitrary stacks of movable objects. A spreadsheet import selects one cell at a time. Check the preview after moving content, as the print area clips at its edges.
 

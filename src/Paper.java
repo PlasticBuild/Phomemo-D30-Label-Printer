@@ -56,7 +56,7 @@ final class Paper extends View {
           top + i * 8 * scale,
           paint);
     if (ui.current == 3 || moved) {
-      paint.setColor(0xaa008578);
+      paint.setColor(ui.accent);
       paint.setStrokeWidth(ui.dp(1));
       paint.setStyle(Paint.Style.STROKE);
       c.drawRect(left + scale * 4, top + scale * 4, right - scale * 4, bottom - scale * 4, paint);
