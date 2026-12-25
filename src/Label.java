@@ -24,7 +24,7 @@ public class Label extends Activity {
   Design design = new Design();
   Design.Result result;
   final Deque<Design> undo = new ArrayDeque<>(), redo = new ArrayDeque<>();
-  Button state, send, dimensions, back, forward;
+  Button state, quantity, send, dimensions, back, forward;
   EditText input;
   Paper preview;
   LinearLayout body, tools;
@@ -260,6 +260,7 @@ public class Label extends Activity {
 
   protected void onCreate(Bundle bundle) {
     super.onCreate(bundle);
+    if (bundle != null) copies = bundle.getInt("copies", 1);
     prefs = getPreferences(0);
     printer = new Printer(this);
     updates = new Updates(this);
@@ -406,6 +407,7 @@ public class Label extends Activity {
     footer.setPadding(dp(10), dp(6), dp(10), dp(8));
     button(footer, "Save", 1, this::save);
     button(footer, "Open", 1, this::open);
+    quantity = button(footer, "Copies", 1.45f, this::chooseCopies);
     send =
         button(
             footer,
@@ -536,7 +538,7 @@ public class Label extends Activity {
   void settings() {
     String[] names = {"System", "Dark", "Light", "AMOLED black"};
     select(
-        "Label 0.3.0",
+        "Label 0.3.1",
         new String[] {
           "Appearance   ·   " + names[prefs.getInt("theme", 0)],
           "Paper and copies",
@@ -569,7 +571,7 @@ public class Label extends Activity {
             new AlertDialog.Builder(this)
                 .setTitle("Label for D30")
                 .setMessage(
-                    "203 dpi  ·  v0.3.0\n\n"
+                    "203 dpi  ·  v0.3.1\n\n"
                         + "Designs and Bluetooth printing stay local. Update checks contact GitHub"
                         + " for PlasticBuild/Phomemo-D30-Label-Printer. Dictation uses your phone’s speech service.\n\n"
                         + "Codes use ZXing © ZXing authors, Apache 2.0.")
@@ -795,19 +797,7 @@ public class Label extends Activity {
         choice(r, "Label length", LENGTH, units(lengths));
         choice(r, "Printable height", HEIGHT, units(heights));
         r = row();
-        button(
-            r,
-            copies == 1 ? "1 copy" : copies + " copies",
-            1,
-            () ->
-                select(
-                    "Copies",
-                    "1 2 3 4 5 6 7 8 9 10".split(" "),
-                    i -> {
-                      copies = i + 1;
-                      refresh();
-                      panel(7);
-                    }));
+        button(r, "Copies · " + copies, 1, this::chooseCopies);
         caption(tools, "Use 40 × 12 mm for 1.57 × 0.47 inch labels.");
       }
     }
@@ -983,6 +973,26 @@ public class Label extends Activity {
         });
   }
 
+  void chooseCopies() {
+    if (!quantity.isEnabled()) return;
+    NumberPicker picker = new NumberPicker(this);
+    picker.setMinValue(1);
+    picker.setMaxValue(99);
+    picker.setWrapSelectorWheel(false);
+    picker.setValue(copies);
+    new AlertDialog.Builder(this)
+        .setTitle("Copies")
+        .setView(picker)
+        .setNegativeButton("Cancel", null)
+        .setPositiveButton("Set", (dialog, which) -> {
+          picker.clearFocus();
+          copies = picker.getValue();
+          refresh();
+          if (current == 7) panel(7);
+        })
+        .show();
+  }
+
   void refresh() {
     result = design.render(imported);
     preview.image = result.bitmap;
@@ -1002,6 +1012,8 @@ public class Label extends Activity {
     back.setAlpha(back.isEnabled() ? 1 : .32f);
     forward.setAlpha(forward.isEnabled() ? 1 : .32f);
     boolean ok = result.packet != null && printer.job == null;
+    quantity.setText("Copies\n" + copies);
+    quantity.setEnabled(printer.job == null);
     send.setEnabled(ok);
     color(send, ok ? accent : tint, ok ? bg : muted);
     send.setText(
@@ -1030,6 +1042,7 @@ public class Label extends Activity {
 
   protected void onSaveInstanceState(Bundle b) {
     super.onSaveInstanceState(b);
+    b.putInt("copies", copies);
     try {
       projects.save(".draft", design);
       b.putBoolean("hasDraft", true);

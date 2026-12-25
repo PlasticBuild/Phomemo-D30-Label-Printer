@@ -116,11 +116,36 @@ final class Design {
     int w = w(), h = h();
     Bitmap image = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(image);
-    c.drawColor(Color.WHITE);
+    drawLayout(c, imported, result, false);
+    int[] pixels = new int[w * h];
+    image.getPixels(pixels, 0, w, 0, 0, w, h);
+    boolean ink = false;
+    for (int i = 0; i < pixels.length; i++) {
+      boolean black = (pixels[i] & 255) < 128;
+      ink |= black;
+      pixels[i] = black ^ (s[INVERSE] > 0) ? Color.BLACK : Color.WHITE;
+    }
+    image.setPixels(pixels, 0, w, 0, 0, w, h);
+    result.bitmap = image;
+    if (ink && result.warning == null) result.packet = Raster.packet(pixels, w, h);
+    return result;
+  }
+
+  // Draw text in printer coordinates at the screen canvas resolution.
+  boolean drawPreview(Canvas c, Typeface imported) {
+    if ((s[MODE] != TEXT && s[MODE] != TABLE)) return false;
+    drawLayout(c, imported, new Result(), true);
+    return true;
+  }
+
+  private void drawLayout(Canvas c, Typeface imported, Result result, boolean preview) {
+    int w = w(), h = h();
+    boolean reverse = preview && s[INVERSE] > 0;
+    c.drawColor(reverse ? Color.BLACK : Color.WHITE);
     c.scale(s[MIRROR] == 1 ? -1 : 1, 1, w / 2f, h / 2f);
     c.rotate(180 * s[ROTATE], w / 2f, h / 2f);
     Paint p = new Paint();
-    p.setColor(Color.BLACK);
+    p.setColor(reverse ? Color.WHITE : Color.BLACK);
     p.setStyle(Paint.Style.STROKE);
     p.setStrokeWidth(2);
     int frame = s[FRAME], pad = frame == 3 ? 12 : frame == 0 ? 5 : 9;
@@ -252,18 +277,6 @@ final class Design {
       result.warning = e.getMessage() == null ? "Check label" : e.getMessage();
     }
     c.restore();
-    int[] pixels = new int[w * h];
-    image.getPixels(pixels, 0, w, 0, 0, w, h);
-    boolean ink = false;
-    for (int i = 0; i < pixels.length; i++) {
-      boolean black = (pixels[i] & 255) < 128;
-      ink |= black;
-      pixels[i] = black ^ (s[INVERSE] > 0) ? Color.BLACK : Color.WHITE;
-    }
-    image.setPixels(pixels, 0, w, 0, 0, w, h);
-    result.bitmap = image;
-    if (ink && result.warning == null) result.packet = Raster.packet(pixels, w, h);
-    return result;
   }
 
   void drawText(Canvas c, Paint p, Rect a, String label, Result result) {

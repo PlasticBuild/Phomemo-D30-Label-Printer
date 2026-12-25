@@ -4,6 +4,8 @@ A small Android app for the **Phomemo D30**. Open it, type a label, and print ov
 
 **[Download Label.apk](https://github.com/PlasticBuild/Phomemo-D30-Label-Printer/releases/latest/download/Label.apk)** · [Release notes](https://github.com/PlasticBuild/Phomemo-D30-Label-Printer/releases) · [Report a problem](https://github.com/PlasticBuild/Phomemo-D30-Label-Printer/issues)
 
+**Printing duplicates** · Tap **Copies** beside **Print**, choose 1–99 and tap **Set**. Check the count on the Print button before printing. For a new design, try one physical label first.
+
 Android 12 or later · Independent project · Hardware testing in progress
 
 <p>
@@ -16,7 +18,7 @@ Android 12 or later · Independent project · Hardware testing in progress
 
 1. Install the APK from Releases. Turn on the D30 and disconnect any other app using it.
 2. Open Label and allow Nearby Devices. Keep only your own D30 switched on during the first connection. Label remembers its Bluetooth address.
-3. Tap the paper dimensions to choose the label length, printable height and number of copies. The default is **40 × 12 mm** (1.57 × 0.47 in).
+3. Tap the paper dimensions to choose the label length and printable height. The default is **40 × 12 mm** (1.57 × 0.47 in).
 4. Type a message and check the paper preview. Tap **Print label** once connected. Start with one copy to check alignment.
 
 If the printer changes, tap the connection status and choose **Forget D30**. A sent message confirms the Bluetooth transfer. The printer does not confirm the physical result to the app.

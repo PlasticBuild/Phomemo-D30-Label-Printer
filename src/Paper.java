@@ -37,7 +37,12 @@ final class Paper extends View {
     Path path = new Path();
     path.addRoundRect(r, ui.dp(8), ui.dp(8), Path.Direction.CW);
     c.clipPath(path);
-    c.drawBitmap(image, null, r, paint);
+    c.save();
+    c.translate(left, top);
+    c.scale(scale, scale);
+    boolean drawn = ui.design.drawPreview(c, ui.imported);
+    c.restore();
+    if (!drawn) c.drawBitmap(image, null, r, paint);
     c.restore();
     paint.setColor(ui.muted);
     paint.setTextAlign(Paint.Align.CENTER);
