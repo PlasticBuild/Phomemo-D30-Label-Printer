@@ -62,3 +62,7 @@ Maintainers should increase the version code, match the version name to a stable
 ## Acknowledgments
 
 [ZXing](https://github.com/zxing/zxing) supplies barcode encoding and decoding under the [Apache License 2.0](src/assets/ZXing-License.txt). The [D30 Web Bluetooth project](https://github.com/odensc/phomemo-d30-web-bluetooth) documents the printer protocol. Label is independent of Phomemo.
+
+## License
+
+The [PlasticBuild Source-Available License 1.0](LICENSE) permits free personal and internal business use. You may share original or modified versions for free with corresponding source, attribution and the same license. Selling either version, including in a paid bundle, requires separate written permission. Third-party materials retain their own terms.
